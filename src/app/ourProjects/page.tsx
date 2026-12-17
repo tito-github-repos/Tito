@@ -141,7 +141,7 @@ const PROJECTS: Project[] = [
       "MySQL",
       "Mongo DB",
     ],
-    image: "/img/projects/data-normalaization.webp",
+    image: "/img/projects/data-normalization.webp",
   },
   // {
   //   id: 3,
@@ -320,7 +320,7 @@ const PROJECTS: Project[] = [
     duration: "Corporate Website",
     categories: ["Web Application"],
     tagline:
-      "A technology-focused on 5C Framework—Components, Cloud, Connectivity, Consulting, and Cybersecurity—with a clean, modern user experience.",
+            "A technology-focused website built around the 5C Framework—Components, Cloud, Connectivity, Consulting, and Cybersecurity—with a clean, modern user experience.",
     overview:
       "SpudWeb required a responsive corporate website to highlight its technology solutions, service offerings, industry expertise, and trusted partnerships. The website was designed with a clean, modern interface that strengthens the company's digital presence while making it easy for visitors to explore services and contact the team.",
     highlights: [
@@ -859,7 +859,7 @@ const OurProjects: React.FC = () => {
               <Box sx={{ width: 28, height: 2, bgcolor: GOLD }} />
             </Stack>
             <Typography
-              component="h1"
+              component="h2"
               sx={{
                 m: 0,
                 width: "100%",

@@ -52,7 +52,7 @@ const serviceLinks = [
 const socialLinks = [
   {
     icon: InstagramIcon,
-    href: "https://www.instagram.com/titoitco?igsh=eGlvZzR4b2U2Z3A5",
+    href: "https://www.instagram.com/titoitco",
     label: "Instagram",
   },
   {
@@ -62,7 +62,7 @@ const socialLinks = [
   },
   {
     icon: FacebookIcon,
-    href: "https://www.facebook.com/thinkinthinkout2022?mibextid=ZbWKwL",
+    href: "https://www.facebook.com/thinkinthinkout2022",
     label: "Facebook",
   },
   { icon: XIcon, href: "https://x.com/think_in_out", label: "X" },
@@ -345,9 +345,17 @@ export default function Footer() {
                 sx={{ mb: 1.5, alignItems: "center" }}
               >
                 <EmailRounded sx={{ fontSize: 18, color: "var(--GOLD)" }} />
-                <Typography sx={{ fontSize: 14, color: TEXT_MUTED }}>
+                <MuiLink
+                  href="mailto:info@tito.org.in"
+                  underline="none"
+                  sx={{
+                    fontSize: 14,
+                    color: TEXT_MUTED,
+                    "&:hover": { color: "var(--TEXT)" },
+                  }}
+                >
                   info@tito.org.in
-                </Typography>
+                </MuiLink>
               </Stack>
 
               <Stack
@@ -356,9 +364,17 @@ export default function Footer() {
                 sx={{ alignItems: "center" }}
               >
                 <CallRounded sx={{ fontSize: 18, color: "var(--GOLD)" }} />
-                <Typography sx={{ fontSize: 14, color: TEXT_MUTED }}>
+                <MuiLink
+                  href="tel:+919499953256"
+                  underline="none"
+                  sx={{
+                    fontSize: 14,
+                    color: TEXT_MUTED,
+                    "&:hover": { color: "var(--TEXT)" },
+                  }}
+                >
                   +91 9499953256
-                </Typography>
+                </MuiLink>
               </Stack>
             </FooterSection>
 

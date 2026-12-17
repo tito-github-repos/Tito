@@ -36,7 +36,7 @@ const toolCategories = [
   {
     icon: CodeRounded,
     label: "Front End Tools",
-    items: "HTML, CSS, JavaScript, Bootstrap, Tailwind, Material UI, React, Angular, Next js",
+    items: "HTML, CSS, JavaScript, Bootstrap, Tailwind, Material UI, React, Angular, Next.js",
     bg: ASH_LIGHT,
     color: INK,
   },
@@ -57,7 +57,7 @@ const toolCategories = [
   },
   {
     icon: SmartToyRounded,
-    label: "AI Agenting Development",
+    label: "AI Agent Development",
     items:
       "AI Agentic framework, RAG agent, Process Orchestrator Agent, Marketing Agent, Knowledge retrieval agent ",
     bg: ASH_LIGHT,
@@ -67,7 +67,7 @@ const toolCategories = [
     icon: DatasetRounded,
     label: "Data Engineering",
     items:
-      "ETL Pipelines, Apache Spark, Airflow, Kafka, Snowflake, Data Warehousing SQL Server (SSIS, SSRS, SSAS), Power BI, Azure Data Factory, Azure Databricks",
+      "ETL Pipelines, Apache Spark, Airflow, Kafka, Snowflake, Data Warehousing, SQL Server (SSIS, SSRS, SSAS), Power BI, Azure Data Factory, Azure Databricks",
     bg: ASH_LIGHT,
     color: INK,
   },
@@ -366,7 +366,7 @@ function EndToEndIllustration() {
     <Box
       component="img"
       src="/img/home/end2end.webp"
-      alt="Customer-centric focus illustration"
+      alt="End-to-end solutions illustration"
       sx={{
         width: "100%",
         height: { xs: 190, md: 220 },
@@ -381,7 +381,7 @@ function InnovativeApproachIllustration() {
     <Box
       component="img"
       src="/img/home/innovative.webp"
-      alt="Customer-centric focus illustration"
+      alt="Innovative approach illustration"
       sx={{
         width: "100%",
         height: { xs: 190, md: 220 },

@@ -233,6 +233,8 @@ const Header: React.FC = () => {
             {/* ================= MOBILE MENU BUTTON ================= */}
             <IconButton
               onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={mobileOpen}
               sx={{
                 display: { xs: "flex", md: "none" },
                 color: TEXT,
@@ -277,7 +279,11 @@ const Header: React.FC = () => {
           >
             Menu
           </Typography>
-          <IconButton onClick={() => setMobileOpen(false)} sx={{ color: TEXT }}>
+          <IconButton
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close menu"
+            sx={{ color: TEXT }}
+          >
             <CloseIcon />
           </IconButton>
         </Stack>
