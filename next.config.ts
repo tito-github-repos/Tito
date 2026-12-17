@@ -68,6 +68,22 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
 
+  // TITO-02: send any plain-HTTP request (seen via the proxy's
+  // x-forwarded-proto header) to the same host and path over HTTPS.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [
+          { type: "header", key: "x-forwarded-proto", value: "http" },
+          { type: "host", value: "(?<host>.*)" },
+        ],
+        destination: "https://:host/:path*",
+        permanent: true,
+      },
+    ];
+  },
+
   async headers() {
     return [
       {

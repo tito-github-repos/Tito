@@ -533,11 +533,7 @@ const HomeHero: React.FC = () => {
 
             <Button
               startIcon={<PlayCircleOutlineIcon />}
-              onClick={() => {
-                document
-                  .getElementById("services")
-                  ?.scrollIntoView({ behavior: "smooth" });
-              }}
+              onClick={() => router.push("/ourCompany#services")}
               sx={{
                 minWidth: 180,
                 px: 3.5,

@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useRef, type ChangeEvent } from "react";
+import NextLink from "next/link";
 import * as yup from "yup";
 import {
   Alert,
@@ -33,10 +34,27 @@ const PANEL = "#141416";
 const TEXT = "#f5f4f2";
 const TEXT_MUTED = "rgba(245, 244, 242, 0.68)";
 
+/** Style for tel:/mailto:/legal links so they match the surrounding text */
+const linkSx = {
+  color: "inherit",
+  textDecoration: "none",
+  "&:hover": { color: GOLD },
+  "&:focus-visible": { outline: `2px solid ${GOLD}`, outlineOffset: 2 },
+};
+
 /* ---------------------------------------------------------------------- */
 /* Validation                                                              */
 /* ---------------------------------------------------------------------- */
-const isRepeatedDigits = (value: string) => /^(\d)\1{9}$/.test(value);
+
+// Phone numbers: international format allowed (TITO-16). Spaces, dashes and
+// brackets are accepted while typing and removed before sending.
+const normalizePhone = (value: string) => value.replace(/[\s\-()]/g, "");
+const digitsOf = (value: string) => value.replace(/\D/g, "");
+
+// Optional "+", then 7-15 digits, first digit not 0 (E.164 style).
+const PHONE_PATTERN = /^\+?[1-9]\d{6,14}$/;
+
+const isRepeatedDigits = (value: string) => /^(\d)\1+$/.test(value);
 
 const isSequential = (value: string) => {
   const ascending = "01234567890123456789"; // covers wrap-around sequences
@@ -58,17 +76,21 @@ const contactSchema = yup.object({
 
   mobile: yup
     .string()
-    .required("Mobile number is required")
-    .matches(/^[6-9]\d{9}$/, "Enter a valid 10-digit phone number")
+    .required("Phone number is required")
+    .test(
+      "valid-phone",
+      "Enter a valid phone number, e.g. +91 98765 43210",
+      (value) => !value || PHONE_PATTERN.test(normalizePhone(value)),
+    )
     .test(
       "no-repeated-digits",
-      "Mobile number cannot be all the same digit",
-      (value) => !value || !isRepeatedDigits(value),
+      "Phone number cannot be all the same digit",
+      (value) => !value || !isRepeatedDigits(digitsOf(value)),
     )
     .test(
       "no-sequential-digits",
-      "Mobile number cannot be a sequential number",
-      (value) => !value || !isSequential(value),
+      "Phone number cannot be a sequential number",
+      (value) => !value || !isSequential(digitsOf(value)),
     ),
 
   note: yup
@@ -197,9 +219,10 @@ const ContactInfoSection: React.FC = () => {
     (field: keyof ContactFormValues) =>
     (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const rawValue = e.target.value;
+      // Phone: allow digits, "+", spaces, dashes and brackets only
       const nextValue =
         field === "mobile"
-          ? rawValue.replace(/\D/g, "").slice(0, 10)
+          ? rawValue.replace(/[^\d+\s\-()]/g, "").slice(0, 20)
           : rawValue;
 
       const updatedValues = { ...values, [field]: nextValue };
@@ -243,6 +266,7 @@ const ContactInfoSection: React.FC = () => {
         },
         body: JSON.stringify({
           ...values,
+          mobile: normalizePhone(values.mobile),
           honeypot, // should always be empty for real users
           turnstileToken,
         }),
@@ -309,6 +333,10 @@ const ContactInfoSection: React.FC = () => {
       color: TEXT_MUTED,
       opacity: 1,
     },
+    // Visible labels (TITO-07)
+    "& .MuiInputLabel-root": { color: TEXT_MUTED },
+    "& .MuiInputLabel-root.Mui-focused": { color: GOLD },
+    "& .MuiInputLabel-root.Mui-error": { color: "#f28b82" },
   };
 
   return (
@@ -362,13 +390,17 @@ const ContactInfoSection: React.FC = () => {
                 icon={<PhoneIcon fontSize="inherit" />}
                 label="Phone No."
               >
-                +91 94999 53256
+                <Box component="a" href="tel:+919499953256" sx={linkSx}>
+                  +91 94999 53256
+                </Box>
               </InfoRow>
               <InfoRow icon={<EmailIcon fontSize="inherit" />} label="E-mail">
-                info@tito.org.in
+                <Box component="a" href="mailto:info@tito.org.in" sx={linkSx}>
+                  info@tito.org.in
+                </Box>
               </InfoRow>
               <InfoRow icon={<PlaceIcon fontSize="inherit" />} label="Address">
-                B4, Lumiers Enclave, #5/1092, Giri Nagar Main Road,
+                B4, Lumieres Enclave, #5/1092, Giri Nagar Main Road,
                 <br />
                 Ramapuram, Chennai - 600089
                 <br />
@@ -381,7 +413,8 @@ const ContactInfoSection: React.FC = () => {
               >
                 Monday - Friday
                 <br />
-                (9:00 AM to 6:00 PM)
+                9:00 AM to 6:00 PM IST (India office)
+                {/* Add the US office hours and time zone here if they differ */}
               </InfoRow>
             </Box>
           </Grid>
@@ -390,6 +423,7 @@ const ContactInfoSection: React.FC = () => {
           <Grid size={{ xs: 12, md: 6, lg: 7 }}>
             <Box
               component="form"
+              noValidate
               onSubmit={handleSubmit}
               sx={{
                 bgcolor: PANEL,
@@ -459,13 +493,16 @@ const ContactInfoSection: React.FC = () => {
                   <TextField
                     fullWidth
                     name="name"
+                    label="Full name"
                     placeholder="Your Name"
+                    autoComplete="name"
                     value={values.name}
                     onChange={handleChange("name")}
                     error={!!errors.name}
                     helperText={errors.name}
                     sx={fieldSx}
                     slotProps={{
+                      inputLabel: { shrink: true },
                       input: {
                         startAdornment: (
                           <InputAdornment position="start">
@@ -482,13 +519,17 @@ const ContactInfoSection: React.FC = () => {
                   <TextField
                     fullWidth
                     name="email"
+                    type="email"
+                    label="Email address"
                     placeholder="Your E-mail"
+                    autoComplete="email"
                     value={values.email}
                     onChange={handleChange("email")}
                     error={!!errors.email}
                     helperText={errors.email}
                     sx={fieldSx}
                     slotProps={{
+                      inputLabel: { shrink: true },
                       input: {
                         startAdornment: (
                           <InputAdornment position="start">
@@ -505,16 +546,20 @@ const ContactInfoSection: React.FC = () => {
                   <TextField
                     fullWidth
                     name="mobile"
-                    placeholder="Mobile Number"
+                    type="tel"
+                    label="Phone number"
+                    placeholder="+91 98765 43210"
+                    autoComplete="tel"
                     value={values.mobile}
                     onChange={handleChange("mobile")}
                     error={!!errors.mobile}
                     helperText={errors.mobile}
                     sx={fieldSx}
                     slotProps={{
+                      inputLabel: { shrink: true },
                       htmlInput: {
-                        maxLength: 10,
-                        inputMode: "numeric",
+                        maxLength: 20,
+                        inputMode: "tel",
                       },
                       input: {
                         startAdornment: (
@@ -534,6 +579,7 @@ const ContactInfoSection: React.FC = () => {
                     multiline
                     minRows={4}
                     name="note"
+                    label="Message"
                     placeholder="Leave a Note"
                     value={values.note}
                     onChange={handleChange("note")}
@@ -541,6 +587,7 @@ const ContactInfoSection: React.FC = () => {
                     helperText={errors.note}
                     sx={fieldSx}
                     slotProps={{
+                      inputLabel: { shrink: true },
                       htmlInput: {
                         spellCheck: false,
                         "data-gramm": "false",
@@ -609,6 +656,35 @@ const ContactInfoSection: React.FC = () => {
                   )}
                 </Grid>
 
+                {/* ---------------- Consent notice ---------------- */}
+                <Grid size={{ xs: 12 }}>
+                  <Typography
+                    sx={{
+                      fontSize: 12.5,
+                      lineHeight: 1.6,
+                      color: TEXT_MUTED,
+                    }}
+                  >
+                    By sending this message you agree to our{" "}
+                    <Box
+                      component={NextLink}
+                      href="/privacy-policy"
+                      sx={{ ...linkSx, color: GOLD }}
+                    >
+                      Privacy Policy
+                    </Box>{" "}
+                    and{" "}
+                    <Box
+                      component={NextLink}
+                      href="/terms-and-conditions"
+                      sx={{ ...linkSx, color: GOLD }}
+                    >
+                      Terms &amp; Conditions
+                    </Box>
+                    .
+                  </Typography>
+                </Grid>
+
                 <Grid size={{ xs: 12 }}>
                   <Button
                     type="submit"
@@ -616,7 +692,7 @@ const ContactInfoSection: React.FC = () => {
                     disabled={submitting}
                     endIcon={<SendIcon />}
                     sx={{
-                      mt: 4,
+                      mt: 1,
                       py: 1.5,
                       borderRadius: "10px",
                       textTransform: "none",

@@ -5,6 +5,13 @@ import {
   sendAdminNotification,
 } from "@/lib/email";
 
+/** Same rules as the contact form: simple email shape, international phone. */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+const PHONE_PATTERN = /^\+?[1-9]\d{6,14}$/;
+
+/** Removes spaces, dashes and brackets so "+91 98765-43210" becomes "+919876543210". */
+const normalizePhone = (value: string) => value.replace(/[\s\-()]/g, "");
+
 /** Verifies the Turnstile token with Cloudflare's siteverify endpoint. */
 async function verifyTurnstile(token: string, ip: string | null) {
   const formData = new URLSearchParams();
@@ -51,8 +58,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Required fields
-    if (!name || !email || !mobile || !note) {
+    // 2. Required fields (and make sure they are text)
+    if (
+      !name ||
+      !email ||
+      !mobile ||
+      !note ||
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof mobile !== "string" ||
+      typeof note !== "string"
+    ) {
       return NextResponse.json(
         {
           success: false,
@@ -62,7 +78,31 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Turnstile verification (never trust the client on this)
+    // 3. Format checks on the server (never trust the browser's validation)
+    const sanitizedEmail = email.trim().toLowerCase();
+    const sanitizedMobile = normalizePhone(mobile.trim());
+
+    if (!EMAIL_PATTERN.test(sanitizedEmail)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Enter a valid email address.",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (!PHONE_PATTERN.test(sanitizedMobile)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Enter a valid phone number, e.g. +91 98765 43210.",
+        },
+        { status: 400 },
+      );
+    }
+
+    // 4. Turnstile verification (never trust the client on this)
     if (!turnstileToken) {
       return NextResponse.json(
         {
@@ -86,15 +126,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 4. Sanitize input before persisting.
-    //    name/email/mobile are already format-restricted by the frontend
-    //    Yup schema (letters only, valid email shape, 10 digits), so a trim
-    //    (+ lowercase for email) is sufficient here. `note` is free text, so
-    //    it gets HTML-escaped too, in case it's ever rendered as HTML later
-    //    (admin dashboard, email template, etc).
+    // 5. Sanitize input before persisting.
+    //    `note` is free text, so it gets HTML-escaped too, in case it's ever
+    //    rendered as HTML later (admin dashboard, email template, etc).
     const sanitizedName = name.trim();
-    const sanitizedEmail = email.trim().toLowerCase();
-    const sanitizedMobile = mobile.trim();
     const sanitizedNote = escapeHtml(note.trim());
 
     // Save enquiry
