@@ -140,6 +140,7 @@ function SectionHeader() {
 
         {/* Heading */}
         <Typography
+          component="h1"
           align="center"
           sx={{
             width: "100%",
