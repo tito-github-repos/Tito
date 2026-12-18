@@ -1,6 +1,7 @@
 "use client";
 
-import { Box, Container, Stack, Typography, Button } from "@mui/material";
+import { useEffect } from "react";
+import { Box, Container, Stack, Typography } from "@mui/material";
 
 import BrushRounded from "@mui/icons-material/BrushRounded";
 import CodeRounded from "@mui/icons-material/CodeRounded";
@@ -189,9 +190,17 @@ function SectionHeader() {
 function ServiceCard({ service }: { service: Service }) {
   const Icon = service.icon;
 
+  const cardId = service.title
+    .toLowerCase()
+    .replace(/&/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
   return (
     <Box
+      id={cardId}
       sx={{
+        scrollMarginTop: { xs: "84px", md: "96px" },
         height: "100%",
         boxSizing: "border-box",
         p: 3,
@@ -200,9 +209,9 @@ function ServiceCard({ service }: { service: Service }) {
         borderColor: BORDER,
         bgcolor: "var(--PANEL)",
         transition:
-          "background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease",
+          "background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease",
         cursor: "pointer",
-        "&:hover": {
+        "&:hover, &[data-highlight='true']": {
           boxShadow: "0 16px 32px rgba(17,24,39,0.14)",
           borderColor: "var(--GOLD)",
           transform: "translateY(-4px)",
@@ -306,6 +315,27 @@ function ServiceCard({ service }: { service: Service }) {
 // ---------------------------------------------------------------------------
 
 export default function OurServices() {
+  // When the URL has #web-design, #cybersecurity etc., scroll to that card
+  // and highlight it (same look as hover) for 2 seconds.
+  useEffect(() => {
+    const highlightCard = () => {
+      const id = window.location.hash.slice(1);
+      if (!id || id === "services") return;
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.setAttribute("data-highlight", "true");
+      setTimeout(() => el.removeAttribute("data-highlight"), 2000);
+    };
+
+    const timer = setTimeout(highlightCard, 300);
+    window.addEventListener("hashchange", highlightCard);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("hashchange", highlightCard);
+    };
+  }, []);
+
   return (
     <Box
       id="services"
