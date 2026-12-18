@@ -391,7 +391,7 @@ const ContactInfoSection: React.FC = () => {
                 label="Phone No."
               >
                 <Box component="a" href="tel:+919499953256" sx={linkSx}>
-                  +91 94999 53256
+                  +91 9499953256
                 </Box>
               </InfoRow>
               <InfoRow icon={<EmailIcon fontSize="inherit" />} label="E-mail">
@@ -622,10 +622,11 @@ const ContactInfoSection: React.FC = () => {
                   <TextField
                     name="company_website"
                     label="Company Website"
-                    tabIndex={-1}
-                    autoComplete="off"
                     value={honeypot}
                     onChange={(e) => setHoneypot(e.target.value)}
+                    slotProps={{
+                      htmlInput: { tabIndex: -1, autoComplete: "off" },
+                    }}
                   />
                 </Box>
 
