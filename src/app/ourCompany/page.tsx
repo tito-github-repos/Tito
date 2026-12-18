@@ -7,7 +7,17 @@ import OurExpertise from "../components/home/ourexpertise";
 export const metadata: Metadata = {
   title: "Our Company",
   description:
-    "Meet the TITO team and explore our services and technology expertise across UI/UX, web and mobile apps, cybersecurity, IoT, AI and digital marketing.",
+        "Meet the TITO team and explore our services and technology expertise across UI/UX, web and mobile apps, cybersecurity, IoT, AI and digital marketing.",
+  openGraph: {
+    type: "website",
+    siteName: "TITO IT Solutions",
+    locale: "en_IN",
+    url: "./",
+    title: "Our Company | TITO IT Solutions",
+    description:
+      "Meet the TITO team and explore our services and technology expertise across UI/UX, web and mobile apps, cybersecurity, IoT, AI and digital marketing.",
+    images: [{ url: "/img/home/logo.webp", alt: "TITO logo" }],
+  },
 };
 
 export default function Home() {

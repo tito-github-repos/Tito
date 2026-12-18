@@ -586,7 +586,7 @@ const ProductRow: React.FC<ProductRowProps> = ({
           objectPosition: "top center",
           display: "block",
           transition: "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
-          ".project-row:hover &": {
+          ".product-row:hover &": {
             transform: "scale(1.06)",
           },
         }}

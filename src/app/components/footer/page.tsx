@@ -41,14 +41,13 @@ const companyLinks = [
 ];
 
 const serviceLinks = [
-  { label: "Web Design", href: "/ourCompany#services" },
-  { label: "Web App Development", href: "/ourCompany#services" },
-  { label: "Mobile App Development", href: "/ourCompany#services" },
-  { label: "CyberSecurity", href: "/ourCompany#services" },
-  { label: "Testing & QA", href: "/ourCompany#services" },
-  { label: "Digital Marketing", href: "/ourCompany#services" },
+  { label: "Web Design", href: "/ourCompany#web-design" },
+  { label: "Web App Development", href: "/ourCompany#web-application-development" },
+  { label: "Mobile App Development", href: "/ourCompany#mobile-app-development" },
+  { label: "CyberSecurity", href: "/ourCompany#cybersecurity" },
+  { label: "Testing & QA", href: "/ourCompany#testing-qa" },
+  { label: "Digital Marketing", href: "/ourCompany#digital-marketing" },
 ];
-
 const socialLinks = [
   {
     icon: InstagramIcon,
@@ -179,6 +178,8 @@ function FooterLink({
       const el = document.getElementById(hash);
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.setAttribute("data-highlight", "true");
+        setTimeout(() => el.removeAttribute("data-highlight"), 2000);
         window.history.replaceState(null, "", `${targetPath}#${hash}`);
       }
     }
